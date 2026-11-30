@@ -69,7 +69,11 @@ def build(quotes, sox=None, scheduled=False, now=None):
 
     lines = [header(session)]
     for sym, name in SYMBOLS:
-        last, prev, _ = q[sym]
+        last, prev, ts = q[sym]
+        if sym == ".VIX.US" and ts.date() != session:
+            # A newer VIX is a pre-market value of a later day, not this session's close.
+            lines.append("VIX 查無當日資料")
+            continue
         chg = last - prev
         pct = chg / prev * 100
         lines.append(f"{name} {last:,.2f} {arrow(chg)}{abs(chg):,.2f}（{pct:+.2f}%）")

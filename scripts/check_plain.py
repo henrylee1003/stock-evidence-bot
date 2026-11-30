@@ -244,7 +244,7 @@ def load_sources(folder):
         json_values(data, trusted, signed)
     us = isinstance(data, dict) and (data.get("stock") or {}).get("market") == "us"
     if us:
-        # The US fundamentals analyst reads statements with Longbridge tools and
+        # The US fundamentals analyst reads Longbridge statements saved by the host and
         # has no web access, so its numbers are tool numbers.
         trusted.update(numbers(read_text(folder, "1_fundamentals.md")))
     roles = set()

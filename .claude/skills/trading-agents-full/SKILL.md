@@ -21,7 +21,7 @@ Exactly Step 1 of the `trading-agents` skill (including its stops: unknown stock
 ## Step 2 - Analyst team (parallel)
 
 Exactly Step 2 of the `trading-agents` skill: `ta-market-analyst`, `ta-fundamentals-analyst` and, for a Taiwan stock only, `ta-sentiment-analyst`, in ONE message, replies saved to `<run>/1_*.md`. No news analyst, no media news and no web search, here or in any later step.
-Below, "the reports" means: `<run>/1_market.md`, `<run>/1_fundamentals.md`, `<run>/1_sentiment.md` (TW) and the data file. Pass no other file to a role.
+Below, "the reports" means: `<run>/1_market.md`, `<run>/1_fundamentals.md`, `<run>/1_sentiment.md` (TW) and the data file. Pass no other file to a role (except `statements_us.json` in Step 2).
 
 ## Step 3 - Bull/bear debate (2 rounds, sequential)
 

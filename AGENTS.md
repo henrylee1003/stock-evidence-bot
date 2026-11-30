@@ -20,11 +20,12 @@ If unsure whether the user means one stock or the whole market, ask one short qu
 The skills use Claude Code names. The instructions live once, in `.claude/skills/` and `.claude/agents/`; `.agents/` and `.codex/` only point there.
 
 - "Bash tool": the shell tool. If `python` is not Python 3.9+, use `python3`, or `py -3` on Windows.
-- "Agent tool" with `ta-*`: spawn the custom agent of that name. These skills explicitly request subagents. A role must not do more than its file in `.claude/agents/` allows: no web, no shell, and no writing except `ta-plain-writer` writing `7_plain.json`.
+- "Agent tool" with `ta-*`: spawn the custom agent of that name. These skills explicitly request subagents. A role must not do more than its file in `.claude/agents/` allows: no web, no shell (where reading a file needs a shell, reading its given files only), and no writing except `ta-plain-writer` writing `7_plain.json`.
 - "/skill-name": in Codex, `$skill-name`.
-- "Publish as a private artifact": only with a private artifact tool. If there is none, do not upload the report anywhere; write 「白話詳細報告：<the saved file>」 instead.
-- "Longbridge tool": any connected Longbridge MCP server. Call only `quote`, `candlesticks`, `valuation_history`, `financial_report`, `financial_report_latest`, `financial_statement`, `consensus`, `finance_calendar` and `static_info`. Never call account, position, order, alert or any other trading tool, even when asked.
-- If US data is requested and Longbridge is not connected, reply with only 「美股資料要先連接 Longbridge，步驟在 README。」 and stop. Never replace it with web numbers.
+- "Publish as a private artifact": only with a private artifact tool. If there is none, do not upload the report anywhere; treat it as publishing failed and follow that line of the skill's Output.
+- "Longbridge tool": any connected Longbridge MCP server. Call only `quote`, `candlesticks`, `valuation_history`, `financial_report`, `financial_report_latest`, `financial_statement`, `consensus`, `finance_calendar` and `static_info`. This bot places no orders and reads no account. Never call any other Longbridge tool, even when asked. If asked to place, change or cancel an order, reply only 「這個工具不會下單，也不會看你的帳戶。」
+- If US data is requested and Longbridge is not connected, this rule comes before any skill step: reply with only 「美股資料要先連接 Longbridge，步驟在 README。」 and stop. Never replace it with web numbers.
+- On Windows without a Bash shell, skip `mkdir -p` (create `out` only if missing) and run each redirect as `cmd /c "python -X utf8 scripts/<name>.py <args> > out/<file>"`. Never use PowerShell `>`. Save every file as UTF-8 without BOM.
 - Installing this repo: follow 「給 AI 的安裝步驟」 in `README.md`.
 
 ## Data rules
@@ -82,4 +83,4 @@ This bot lays out evidence. It never tells anyone what to do, in any wording, an
 - Avoid hard phrases such as 墊高分母, 結構性侵蝕, 尾部風險, 基期; say the plain thing instead.
 - In chat say 市場情緒, not 鐘擺.
 - Stock analysis and the Marks check use no emoji or icons; use 【】 text labels. (The daily reports keep their own fixed format.)
-- When a published report link exists, never show a local file path.
+- Show a local file path only when the skill's Output allows it.

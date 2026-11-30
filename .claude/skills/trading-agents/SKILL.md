@@ -40,11 +40,12 @@ It prints one JSON object: `status`, `run` (the new run folder), `stock`, `as_of
 
 1. Call the Longbridge `quote` tool for `<TICKER>.US` with `_jq` `[.[] | {symbol, last_done, prev_close, timestamp}]`. If the result is empty or has no `last_done`, reply with only 「沒有「<使用者輸入>」這支股票，請確認代號。」 and stop.
 2. Run `python scripts/us_stock_data.py --new <TICKER>` (Bash tool). It prints the new run folder `<run>`.
-3. Write the quote result verbatim to `<run>/quote.json`. Then, in ONE message, call these Longbridge tools and write each result verbatim (UTF-8) to its file. If one of the last three fails, leave that file out.
+3. Write the quote result verbatim to `<run>/quote.json`. Then, in ONE message, call these Longbridge tools and write each result verbatim (UTF-8) to its file. If one of the last four fails, leave that file out.
    - `candlesticks`: symbol `<TICKER>.US`, period `day`, count `270`, forward_adjust `true`, trade_sessions `intraday`, `_jq` `(if type == "array" then . else (.candlesticks // .data // .items) end) as $r | {count: ($r | length), sum: {high: ($r | map(.high | tonumber) | add), low: ($r | map(.low | tonumber) | add), close: ($r | map(.close | tonumber) | add), volume: ($r | map(.volume | tonumber) | add)}, rows: ($r | map([.timestamp[0:10], .high, .low, .close, .volume]))}` -> `<run>/candles.json`
    - `valuation_history`: symbol `<TICKER>.US`, `_jq` `{date: .overview.date, current: .overview.metrics.pe.metric, count: (.history.metrics.pe.list | length), series: (.history.metrics.pe.list | map([.timestamp[0:10], .value]))}` -> `<run>/pe_history.json`
    - `financial_report_latest`: symbol `<TICKER>.US`, no `_jq` -> `<run>/earnings_us.json`
    - `static_info`: symbols `["<TICKER>.US"]`, `_jq` `[.[] | {symbol, name_hk, name_en}]` -> `<run>/info.json`
+   - `financial_statement`: symbol `<TICKER>.US`, kind `IS`, report `qf`, periods `8` -> `<run>/statements_us.json`
 4. Run `python scripts/us_stock_data.py <run>` (Bash tool). It writes `<run>/stock_us.json` and prints the same kind of JSON as the Taiwan script. If it prints `next`, make exactly that tool call (use the `_jq` printed under it), write the result verbatim to `<run>/raw_52w.json`, and run the script once more. If that tool call fails, go on without it.
    - `status` is `error`: fetch and write `candles.json` once more and run the script again. Still `error`: reply with only its `say` sentence and stop.
    - `stock.kind` is `etf`: reply with only the lines in `text.etf`. Stop.
@@ -54,7 +55,7 @@ It prints one JSON object: `status`, `run` (the new run folder), `stock`, `as_of
 Stock analysis uses no media news and no web search: you and every subagent work only from the data file, the Longbridge data tools and the other roles' outputs. Never search the web or open a web page.
 
 In ONE message, launch with the Agent tool:
-- `ta-market-analyst` and `ta-fundamentals-analyst`: give stock name and code, market (TW/US), the closing date `as_of`, and the data file path (`<run>/stock.json` or `<run>/stock_us.json`).
+- `ta-market-analyst` and `ta-fundamentals-analyst`: give stock name and code, market (TW/US), the closing date `as_of`, and the data file path (`<run>/stock.json` or `<run>/stock_us.json`). For a US stock also give `ta-fundamentals-analyst` `<run>/statements_us.json` if it exists.
 - `ta-sentiment-analyst`: Taiwan stocks only (chip flows), same brief. Never launch it for a US stock.
 
 Save each reply verbatim to `<run>/1_market.md`, `<run>/1_fundamentals.md`, `<run>/1_sentiment.md`.

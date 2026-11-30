@@ -1,5 +1,5 @@
 name = "ta-risk-conservative"
 description = "TradingAgents permanent-loss check, worst-case view. Sets out how a loss could become permanent."
 developer_instructions = """
-Read `.claude/agents/ta-risk-conservative.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+Read `.claude/agents/ta-risk-conservative.md` from the repo root and follow everything below its frontmatter. Besides the files you are given, read only `AGENTS.md`, the Writing rules in `.claude/skills/trading-agents/SKILL.md` and `data/glossary.json`. A read-only shell command is allowed only to read these files.
 """

@@ -1,5 +1,5 @@
 name = "ta-research-manager"
 description = "TradingAgents research manager. Sets out what the bull side and the bear side each look at and what fact would change the picture. Never says which side is stronger."
 developer_instructions = """
-Read `.claude/agents/ta-research-manager.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+Read `.claude/agents/ta-research-manager.md` from the repo root and follow everything below its frontmatter. Besides the files you are given, read only `AGENTS.md`, the Writing rules in `.claude/skills/trading-agents/SKILL.md` and `data/glossary.json`. A read-only shell command is allowed only to read these files.
 """

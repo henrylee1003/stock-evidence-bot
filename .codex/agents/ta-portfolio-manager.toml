@@ -1,5 +1,5 @@
 name = "ta-portfolio-manager"
 description = "TradingAgents Marks-check writer (keeps the portfolio manager slot). Writes the Howard Marks questions for the full report. Gives no rating and no summary verdict."
 developer_instructions = """
-Read `.claude/agents/ta-portfolio-manager.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+Read `.claude/agents/ta-portfolio-manager.md` from the repo root and follow everything below its frontmatter. Besides the files you are given, read only `AGENTS.md`, the Writing rules in `.claude/skills/trading-agents/SKILL.md` and `data/glossary.json`. A read-only shell command is allowed only to read these files.
 """

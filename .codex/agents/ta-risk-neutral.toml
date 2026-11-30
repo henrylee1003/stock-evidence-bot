@@ -1,5 +1,5 @@
 name = "ta-risk-neutral"
 description = "TradingAgents permanent-loss check, tells temporary and permanent apart with checkable signs."
 developer_instructions = """
-Read `.claude/agents/ta-risk-neutral.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+Read `.claude/agents/ta-risk-neutral.md` from the repo root and follow everything below its frontmatter. Besides the files you are given, read only `AGENTS.md`, the Writing rules in `.claude/skills/trading-agents/SKILL.md` and `data/glossary.json`. A read-only shell command is allowed only to read these files.
 """

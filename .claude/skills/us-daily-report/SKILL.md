@@ -15,7 +15,7 @@ Run from the repo root. Scratch files go in `out/` (git-ignored). Add `--schedul
    symbols `[".DJI.US", ".SPX.US", ".IXIC.US", ".VIX.US"]` and
    `_jq` = `[.[] | {symbol, last_done, prev_close, timestamp}]`.
    Write the tool's JSON result to `out/us_quote.json` character for character. Do not round, reorder, or retype values.
-   If the Longbridge connector is unavailable, output one line `美股報告失敗：Longbridge 連不到` and stop.
+   If Longbridge is not connected, follow Host tools in AGENTS.md. If it is connected but the call fails, output one line `美股報告失敗：Longbridge 連不到` and stop.
 
 2. **Check status:**
    ```bash

@@ -14,7 +14,7 @@ Scripts decide the numbers and the fixed sentences. Never compute a number or re
 
 ## Step 1 - Data
 
-Exactly Step 1 of the `trading-agents` skill (including its stops: unknown stock, ETF, data error). Always fetch: the data script picks the closing date, so a run with another closing date is never reused. The result is `<run>` and the data file `<run>/stock.json` (TW) or `<run>/stock_us.json` (US).
+Exactly Step 1 of the `trading-agents` skill (including its stops: unknown stock, ETF, data error), but for a US stock do not call `financial_statement`. Always fetch: the data script picks the closing date, so a run with another closing date is never reused. The result is `<run>` and the data file `<run>/stock.json` (TW) or `<run>/stock_us.json` (US).
 
 No media news and no web search: launch no subagent, never search the web and never open a web page.
 

@@ -86,7 +86,9 @@
       "mcp__*__topic_create_reply",
       "mcp__*__quant_run",
       "mcp__*__screener_user_strategies",
-      "mcp__*ongbridge*__get_me"
+      "mcp__*__get_me",
+      "mcp__*__short_margin",
+      "mcp__*__authenticate"
     ]
   }
 }

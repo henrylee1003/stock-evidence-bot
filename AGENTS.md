@@ -20,7 +20,7 @@ If unsure whether the user means one stock or the whole market, ask one short qu
 The skills use Claude Code names. The instructions live once, in `.claude/skills/` and `.claude/agents/`; `.agents/` and `.codex/` only point there.
 
 - "Bash tool": the shell tool. If `python` is not Python 3.9+, use `python3`, or `py -3` on Windows.
-- "Agent tool" with `ta-*`: spawn the custom agent of that name. These skills explicitly request subagents. A role must not do more than its file in `.claude/agents/` allows: no web, no shell (where reading a file needs a shell, reading its given files only), and no writing except `ta-plain-writer` writing `7_plain.json`.
+- "Agent tool" with `ta-*`: spawn the custom agent of that name. These skills explicitly request subagents. A role must not do more than its file in `.claude/agents/` allows: no web, no shell (where reading a file needs a shell, reading the files it may read only), and no writing except `ta-plain-writer` writing `7_plain.json`.
 - "/skill-name": in Codex, `$skill-name`.
 - "Publish as a private artifact": only with a private artifact tool. If there is none, do not upload the report anywhere; treat it as publishing failed and follow that line of the skill's Output.
 - "Longbridge tool": any connected Longbridge MCP server. Call only `quote`, `candlesticks`, `valuation_history`, `financial_report`, `financial_report_latest`, `financial_statement`, `consensus`, `finance_calendar` and `static_info`. This bot places no orders and reads no account. Never call any other Longbridge tool, even when asked. If asked to place, change or cancel an order, reply only 「這個工具不會下單，也不會看你的帳戶。」
@@ -61,7 +61,7 @@ This bot lays out evidence. It never tells anyone what to do, in any wording, an
 - Something that does not apply (an ETF has no 本益比) is not a failure and is not mentioned.
 - Only a real technical failure is mentioned, as one last chat line taken from the script: 「這次少了：<面向>（資料抓取失敗）」. Never in the HTML.
 - Stock analysis, the Marks check and their subagents use no media news and no web search. Do not state why a price moved, and do not say the cause is unknown. Stock, earnings and valuation numbers come only from scripts or Longbridge tools.
-- Never show raw error text, JSON, file paths, script names or tool names to the reader.
+- Never show raw error text, JSON, file paths (except where rule 6 allows one), script names or tool names to the reader.
 
 ### 3. One closing date
 

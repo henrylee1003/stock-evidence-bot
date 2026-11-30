@@ -1,16 +1,17 @@
-# Usage: python scripts/tw_data.py [YYYY-MM-DD] [--force-fallback]
+# Usage: python scripts/tw_data.py [YYYY-MM-DD] [--force-fallback] [--out=FILE]
 # Description: Fetch Taiwan market close data (TAIEX, TPEx index, TX futures,
 #              institutional net buy/sell) from official
 #              sources (TWSE / TPEx / TAIFEX), falling back to FinMind. Every value
 #              is checked against the target date; stale data is rejected.
 # Input: Optional target date (default: today in Asia/Taipei).
-# Output: JSON on stdout with status ("ok" | "closed" | "pending" | "error"), values, and the
+# Output: JSON on stdout (and in FILE, UTF-8) with status ("ok" | "closed" | "pending" | "error"), values, and the
 #         source + data date of each field.
 # Dependencies: Python 3.9+ standard library only (no pip install needed)
 
 import csv
 import io
 import json
+import os
 import sys
 import urllib.parse
 import urllib.request
@@ -149,9 +150,12 @@ def inst_finmind(d):
     if not rows:
         raise StaleData("FinMind institutional has no row for target date")
     net = {r["name"]: (r["buy"] - r["sell"]) / 1e8 for r in rows}
-    out = {"foreign": net.get("Foreign_Investor", 0) + net.get("Foreign_Dealer_Self", 0),
-           "trust": net.get("Investment_Trust", 0),
-           "dealer": net.get("Dealer_self", 0) + net.get("Dealer_Hedging", 0)}
+    needed = ("Foreign_Investor", "Investment_Trust", "Dealer_self", "Dealer_Hedging")
+    if any(k not in net for k in needed):     # a missing row is not zero
+        raise StaleData("FinMind institutional is incomplete")
+    out = {"foreign": net["Foreign_Investor"] + net.get("Foreign_Dealer_Self", 0),
+           "trust": net["Investment_Trust"],
+           "dealer": net["Dealer_self"] + net["Dealer_Hedging"]}
     out["total"] = out["foreign"] + out["trust"] + out["dealer"]
     return out
 
@@ -187,13 +191,25 @@ def fetch(name, official, fallback, d, force_fallback):
     return None, f"{name} failed ({'; '.join(errors)})"
 
 
+def emit(text):
+    """Print the result; with --out=FILE also save it as UTF-8."""
+    for arg in sys.argv[1:]:
+        if arg.startswith("--out="):
+            path = arg[len("--out="):]
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text + "\n")
+    print(text)
+
+
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force_fallback = "--force-fallback" in sys.argv
     d = date.fromisoformat(args[0]) if args else datetime.now(TPE).date()
 
     if is_holiday(d):
-        print(json.dumps({"status": "closed", "date": d.isoformat()}, ensure_ascii=False))
+        emit(json.dumps({"status": "closed", "date": d.isoformat()}, ensure_ascii=False))
         return
 
     out = {"status": "ok", "date": d.isoformat(), "data": {}, "errors": []}
@@ -214,7 +230,7 @@ def main():
             out["status"] = "pending"
         else:
             out["status"] = "error"
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    emit(json.dumps(out, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

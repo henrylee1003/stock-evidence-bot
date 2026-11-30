@@ -13,9 +13,8 @@ Run from the repo root. Keep all scratch files in `out/` (git-ignored).
 
 1. Fetch data (target date defaults to today, Asia/Taipei):
    ```bash
-   mkdir -p out
-   python scripts/tw_data.py > out/tw.json
-   python scripts/render_tw.py out/tw.json > out/report.txt
+   python scripts/tw_data.py --out=out/tw.json
+   python scripts/render_tw.py out/tw.json --out=out/report.txt
    ```
 2. Read `out/tw.json`.
    - `status` is `closed`, `pending`, or `error`: skip news. Go to step 4.

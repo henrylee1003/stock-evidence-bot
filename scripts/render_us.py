@@ -1,4 +1,4 @@
-# Usage: python scripts/render_us.py <us_quote.json> [us_sox.json] [--scheduled]
+# Usage: python scripts/render_us.py <us_quote.json> [us_sox.json] [--scheduled] [--out=FILE]
 # Description: Turn the raw Longbridge quote JSON (saved verbatim by the model)
 #              into the fixed numeric block of the US daily report. Adds the SOX
 #              line from a web-sourced JSON if given. Numbers are only ever
@@ -17,6 +17,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tw_data import emit  # noqa: E402
 from us_calendar import close_time, is_early_close  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
@@ -42,6 +43,8 @@ def parse_quotes(quotes):
         q = by_sym[sym]
         out[sym] = (float(q["last_done"]), float(q["prev_close"]),
                     datetime.fromisoformat(q["timestamp"]))
+        if not (out[sym][0] > 0 and out[sym][1] > 0):
+            raise ValueError(f"bad price for {sym}")
     return out
 
 
@@ -61,8 +64,12 @@ def build(quotes, sox=None, scheduled=False, now=None):
     if q[".VIX.US"][2].date() < session:
         return "error", "美股報告失敗：VIX 報價日期比指數舊", None
     # Index quotes stop updating at the close (13:00 on early-close days); earlier means still open.
-    if any(ts.strftime("%H:%M") < close_time(session) for ts in stamps):
-        after = "02:00" if is_early_close(session) else "05:00"
+    # VIX is calculated for 15 more minutes, so the report waits until then.
+    here = now.astimezone(stamps[0].tzinfo)
+    vix_final = close_time(session)[:2] + ":16"
+    if (any(ts.strftime("%H:%M") < close_time(session) for ts in stamps)
+            or (here.date() == session and here.strftime("%H:%M") < vix_final)):
+        after = "02:20" if is_early_close(session) else "05:20"
         return "pending", f"{header(session)}\n美股還沒收盤，收盤後（台北 {after} 後）再問。", session
     if scheduled and session != (now.date() - timedelta(days=1)):
         return "closed", f"{header(now.date() - timedelta(days=1))}\n美股休市，無報告。", None
@@ -94,7 +101,7 @@ def main():
     quotes = load(args[0])
     sox = load(args[1]) if len(args) > 1 else None
     sys.stdout.reconfigure(encoding="utf-8")
-    print(build(quotes, sox, "--scheduled" in sys.argv)[1])
+    emit(build(quotes, sox, "--scheduled" in sys.argv)[1])
 
 
 if __name__ == "__main__":

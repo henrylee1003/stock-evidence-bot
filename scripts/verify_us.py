@@ -59,6 +59,9 @@ def check(quotes, sox, report, scheduled):
     if len(rest) != 3:
         return errors + [f"news block must be 3 lines, got {len(rest)}"]
     headline, reason, source = rest
+    for m in re.finditer(r"VIX[^\d。，；]{0,8}(\d[\d,.]*\d|\d)", headline + "\n" + reason):
+        if m.group(1) not in block:
+            errors.append(f"VIX number {m.group(1)} in the news lines is not in the report")
     if not headline.startswith("📰 "):
         errors.append("news line 1 must start with '📰 '")
     if not reason.startswith("→ "):

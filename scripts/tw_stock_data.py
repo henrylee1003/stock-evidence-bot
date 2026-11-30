@@ -39,7 +39,8 @@ MACD_MEMORY = 130
 SHARE_CHANGE_RATIO = 1.2      # implied share count max/min above this = capital changed
 SWING_DRAWDOWN = 0.5          # earnings "truly fell sharply": peak to later trough
 SECTION_LABELS = {"institutional": "三大法人", "margin": "融資融券",
-                  "valuation": "本益比 5 年位置", "revenue": "月營收", "eps": "每季獲利"}
+                  "valuation": "本益比 5 年位置", "revenue": "月營收", "eps": "每季獲利",
+                  "dividend": "除權息"}
 DISCLAIMER = "【提醒】這是整理好的證據，不是投資建議。要不要買賣由你自己決定。"
 LOW_PE_SENTENCE = "本益比小，是因為公司這陣子賺得多。"   # a past fact; no forecast, no cycle wording
 
@@ -235,7 +236,7 @@ def common_closing_date(raw, now):
     return max(common) if common else latest
 
 
-def price_section(raw, as_of):
+def price_section(raw, as_of, dividend_failed=False):
     rows = [r for r in raw["price"] if r["close"] > 0 and r["date"] <= as_of]
     closes = [r["close"] for r in rows]
     volumes = [r["Trading_Volume"] / 1000 for r in rows]   # shares -> lots (張)
@@ -256,6 +257,12 @@ def price_section(raw, as_of):
         if abs(closes[i] / closes[i - 1] - 1) > DAILY_LIMIT_GAP and rows[i]["date"] not in dividends:
             breaks.append(i)
             split_breaks.append(i)
+
+    if dividend_failed:
+        # Without the ex-dividend list: FinMind gives spread 0 on an ex-dividend day, so
+        # close - spread differs from the previous close. Any such day counts as a break.
+        breaks += [i for i in range(1, n)
+                   if abs(rows[i]["close"] - rows[i]["spread"] - closes[i - 1]) > closes[i - 1] * 0.001]
 
     # One-day change against the exchange reference price.
     change, prev = last["spread"], closes[-2] if n > 1 else None
@@ -601,7 +608,9 @@ def build(info, raw, failed, now):
     if not as_of:
         raise Failure("data_failed", "資料來源現在抓不到這支股票的股價，請稍後再試一次。")
     out["as_of"] = as_of
-    out["price"] = price_section(raw, as_of)
+    out["price"] = price_section(raw, as_of, "dividend" in failed)
+    if "dividend" in failed:
+        out["failed"].append("dividend")
     builders = {} if fund else {
         "institutional": lambda: institutional_section(raw, as_of),
         "margin": lambda: margin_section(raw, as_of),
@@ -638,15 +647,21 @@ def build(info, raw, failed, now):
         text["etf"] = ([f"【{info['name']} {info['id']}】",
                         f"目前還不支援 {what} 的分析，這裡只列價格和走勢。",
                         f"資料時間：{text['data_time']}"]
-                       + trend_lines(price) + [DISCLAIMER.replace("證據", "資料")])
+                       + trend_lines(price) + [DISCLAIMER.replace("證據", "資料")]
+                       + ([text["missing"]] if text["missing"] else []))
     out["text"] = text
     return out
 
 
 def new_run_folder(code, now):
-    folder = os.path.join(ROOT, "out", "ta", f"{code}_{now.strftime('%Y%m%d-%H%M%S')}")
-    os.makedirs(folder, exist_ok=False)
-    return folder
+    base = os.path.join(ROOT, "out", "ta", f"{code}_{now.strftime('%Y%m%d-%H%M%S')}")
+    folder, n = base, 2
+    while True:
+        try:
+            os.makedirs(folder, exist_ok=False)
+            return folder
+        except FileExistsError:      # another run started in the same second
+            folder, n = f"{base}-{n}", n + 1
 
 
 def main():

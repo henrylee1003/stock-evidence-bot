@@ -25,7 +25,7 @@ Each section: 1-3 short sentences, at most 120 characters, and all cards togethe
 - If a role's file is missing or empty, leave that section out. Leave out any claim without evidence too, without saying so.
 
 Hard rules:
-- Use ONLY numbers that appear in the data file or the role files. Never compute, round differently, or add new numbers. Copy numbers exactly, with their sign (keep -8.96% as -8.96%); the script adds thousands separators.
+- Use ONLY numbers that appear in the data file (US: also `1_fundamentals.md`). A number that is only in a role file is rejected: say the fact in words instead. Never compute, count (no 「連續 N 季」, no 「一季比一季多」), round differently, or add new numbers. With a direction word leave the sign out (跌 8.96%); the script adds thousands separators.
 - No position percentage between the 52-week high and low. Quarters as 「2026 Q3」 / 「Q3」. US stock: no cycle wording (循環股, 盪鞦韆).
 - Keep each role's content; do not turn it into a verdict. If a role's text breaks the Report rules (a lean, a rating, a price level as a trigger, which side is stronger), leave that sentence out.
 - Keep jargon terms as they are (RSI, 本益比, 融資 ...); the reader can tap them. Do not explain terms that are in `data/glossary.json`.

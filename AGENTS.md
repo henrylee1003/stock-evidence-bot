@@ -25,7 +25,7 @@ The skills use Claude Code names. The instructions live once, in `.claude/skills
 - "Publish as a private artifact": only with a private artifact tool. If there is none, do not upload the report anywhere; treat it as publishing failed and follow that line of the skill's Output.
 - "Longbridge tool": any connected Longbridge MCP server. Call only `quote`, `candlesticks`, `valuation_history`, `financial_report`, `financial_report_latest`, `financial_statement`, `consensus`, `finance_calendar` and `static_info`. This bot places no orders and reads no account. Never call any other Longbridge tool, even when asked. If asked to place, change or cancel an order, reply only 「這個工具不會下單，也不會看你的帳戶。」
 - If US data is requested and Longbridge is not connected, this rule comes before any skill step: reply with only 「美股資料要先連接 Longbridge，步驟在 README。」 and stop. Never replace it with web numbers.
-- On Windows without a Bash shell, skip `mkdir -p` (create `out` only if missing) and run each redirect as `cmd /c "python -X utf8 scripts/<name>.py <args> > out/<file>"`. Never use PowerShell `>`. Save every file as UTF-8 without BOM.
+- Scripts save their own files with `--out=<file>`. Never redirect with `>` and never retype a script's output into a file, except the reply text a skill asks for. Save every file you write as UTF-8 without BOM.
 - Installing this repo: follow 「給 AI 的安裝步驟」 in `README.md`.
 
 ## Data rules
@@ -75,7 +75,7 @@ This bot lays out evidence. It never tells anyone what to do, in any wording, an
 
 ### 5. Scenarios
 
-- 「如果 <可以檢查的事>，代表 <什麼>」. Only events someone can check later: the next monthly revenue or the next earnings release. Give a date only if a data tool provides it. Never a price level.
+- 「如果 <可以檢查的事>，代表 <什麼>」. Only events someone can check later: the next monthly revenue or the next earnings release. Give a date only if a data tool provides it. Never a price level. A threshold is a number from the data file (「年增比這次的 59.7% 少」), never an invented round number.
 
 ### 6. Plain words for a beginner on a phone
 
@@ -83,4 +83,7 @@ This bot lays out evidence. It never tells anyone what to do, in any wording, an
 - Avoid hard phrases such as 墊高分母, 結構性侵蝕, 尾部風險, 基期; say the plain thing instead.
 - In chat say 市場情緒, not 鐘擺.
 - Stock analysis and the Marks check use no emoji or icons; use 【】 text labels. (The daily reports keep their own fixed format.)
+- While a stock skill runs, write no text between tool calls, in any language. The first text the user sees is the final reply.
+- Never compute or count a new number (differences, sums, 「連續 N 季」, 「一季比一季多」).
+- With a direction word, leave the sign out: 「跌 8.02%」, not 「跌 -8.02%」.
 - Show a local file path only when the skill's Output allows it.

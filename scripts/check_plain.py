@@ -2,8 +2,9 @@
 #        python scripts/check_plain.py <run folder> --text <file>   check a chat reply saved as text
 # Description: Gate for everything a reader sees. Checks 7_plain.json (full:
 #              written by ta-plain-writer; --simple: written by the host) or a
-#              plain-text reply (--text, used by marks-check): valid shape,
-#              every number also appears in the data file or a role output,
+#              plain-text reply (--text, every stock reply): valid shape,
+#              every number also appears in the data file (US: or in the
+#              fundamentals analyst's output), no streak counted by the model,
 #              the direction of a percentage matches the data, no news content,
 #              source link or cause of a price move, and none of the wording banned
 #              by the "Report rules" in AGENTS.md is used (advice, ratings, value
@@ -15,7 +16,7 @@
 #              it stays readable on a phone. render_report_html.py calls check()
 #              itself and refuses to write HTML when it fails.
 # Input: Folder with 7_plain.json, stock.json (TW) or stock_us.json (US)
-#        and the role .md files (whichever exist).
+#        and, for a US stock, 1_fundamentals.md.
 # Output: "OK" (exit 0), or "FAIL" plus one problem per line (exit 1).
 # Dependencies: Python 3.9+ standard library only
 
@@ -32,11 +33,20 @@ SCRIPT_MADE = {"value": "the 5-year position is added by the script; remove this
                "evidence": "no section may say which side is stronger; remove it",
                "portfolio_manager": "the repeated summary was removed; keep only `marks`",
                "news": "stock analysis uses no media news; remove this section"}
-# Numbers come only from the data file and these role outputs.
-SOURCE_MD = ["1_market.md", "1_fundamentals.md", "1_sentiment.md", "2_debate.md", "3_plan.md",
-             "4_trader.md", "5_risk.md", "6_final.md"]
 DATA_JSON = ["stock.json", "stock_us.json"]
-DISCLAIMER = re.compile(r"【提醒】[^\n]*")
+# The fixed reminder, only when it is a whole line.
+DISCLAIMER = re.compile(r"(?m)^[^\S\n]*【提醒】這是整理好的(?:證據|資料)，不是投資建議。要不要買賣由你自己決定。[^\S\n]*$")
+# Fixed lines of a chat reply that are not checked as text.
+REPLY_LINES = [
+    re.compile(r"白話詳細報告(?:（角色辯論和 Marks 檢查）)?：https://[!-~]+"),
+    re.compile(r"網頁沒發布成功，報告檔在：out/reports/[^\\:*?\"<>|\s，。；]+\.html"),
+    re.compile(r"這次沒有做出網頁報告。"),
+]
+FAILED_PARTS = {"三大法人", "融資融券", "本益比 5 年位置", "月營收", "每季獲利", "除權息", "最新財報", "52 週高低",
+                "技術面", "基本面", "籌碼面", "多方", "空方", "研究經理", "情境", "情境分析師", "暫時派", "永久派",
+                "分辨派", "Marks 檢查", "白話編輯", "技術分析師", "基本面分析師", "籌碼分析師", "多方研究員",
+                "空方研究員", "看好的一方", "看壞的一方"}
+FAILED_LINE = re.compile(r"這次少了：([^（）\n]+)（資料抓取失敗）")
 
 # Full report only: keep it readable on a phone (characters, spaces not counted).
 # Sized so that the full report of a Taiwan stock stays within 8 phone screens
@@ -55,6 +65,7 @@ RULES = [
     ("buy/sell advice", re.compile(r"(買進|賣出|買入|持有)\s*(評等|建議|訊號|時機)|[買賣]點|[買賣]訊|分批")),
     ("buy/sell advice", re.compile(r"加碼|減碼|進場|出場|停損|停利|目標價|逢低|逢高|抄底|上車|續抱|出清|獲利了結|觀望|布局|佈局")),
     ("buy/sell advice", re.compile(
+        r"(快|快點|趕快|趕緊|立刻|馬上|推薦|建議(你|您|先|大家|各位)?)\s*[「『]?(買|賣|買进|加|減)|買它|賣掉它|推薦|"
         r"強力買進|持有(這檔|這支|這張|這家|該檔|該股|本檔|它)|(繼續|長期|安心|放心|抱著)持有|持有(即可|就好|不動|觀察)")),
     ("rating or signal", re.compile(r"偏多|偏空|看多|看空(?!的)|評等|超買|超賣|多頭排列|空頭排列|黃金交叉|死亡交叉|止跌|偏貪婪|偏恐懼")),
     # 中性 only where it is used as a rating or a reading of a signal.
@@ -73,13 +84,13 @@ RULES = [
     ("forecast wording", re.compile(
         r"常常會往回|往往會回|通常會回|遲早會|一定會(漲|跌)|即將(反彈|回升|下跌)|"
         r"預計會(漲|跌)|(預計|預期|預估|有望|可望|有機會|將會|勢必)[^。，；\n]{0,4}(漲到|跌到|上漲|下跌|反彈|回升|走高|走低|回檔)|"
-        r"會漲到|會跌到|還會(再)?(漲|跌)|看漲|看跌|後市(看好|看壞|可期)|"
+        r"會漲到|會跌到|還會(再)?(漲|跌)|(股價|價格)(會|就會|將會?)(漲|跌|上漲|下跌)|看漲|看跌|後市(看好|看壞|可期)|"
         r"(股價|價格|走勢)[^。，；\n]{0,8}(將|可望|有望)[^。，；\n]{0,6}(漲|跌|反彈|回升|走高|走低)")),
-    ("a fall presented as a good sign", re.compile(r"跌深|利空出盡|反彈機會|跌多了|籌碼(變)?乾淨|洗盤|甩轎")),
+    ("a fall presented as a good sign", re.compile(r"(下跌|大跌|減少|下降)(反而)?(是|算)好事|跌深|利空出盡|反彈機會|跌多了|籌碼(變)?乾淨|洗盤|甩轎")),
     ("not-enough-evidence wording", re.compile(
         r"資料不足|證據不足|無足夠證據|未證實|未經證實|還沒證實|沒有證實|未查證|未驗證|無法確認|無法驗證|無法判斷|"
         r"樣本(太)?小|樣本(太少|不足)|沒有已開啟|無法開啟|打不開|只看到(摘要|標題)|抓取失敗|沒抓到|沒有取得|未取得|"
-        r"資料缺口|沒有跑成功|執行失敗|查不到|沒有資料")),
+        r"資料[^。，；\n]{0,6}看不出|資料(裡面?|中|上)?並?沒有|資料缺口|沒有跑成功|執行失敗|查不到|沒有資料")),
     # Why a price moved is never stated; saying that the cause is unknown or
     # unconfirmed is not allowed either.
     ("cause-unknown wording", re.compile(
@@ -93,7 +104,7 @@ RULES = [
     ("raw error text", re.compile(
         r"Traceback|[A-Za-z]+(Error|Exception)(?![A-Za-z])|(?<![A-Za-z])(errno|stderr|stack trace)(?![A-Za-z])|"
         r"HTTP\s*[45]\d\d|status code|Errno|timed out|JSONDecode", re.I)),
-    ("hard phrase", re.compile(r"墊高|結構性|尾部風險|基期|侵蝕|百分位")),
+    ("hard phrase", re.compile(r"百分之|墊高|結構性|尾部風險|基期|侵蝕|百分位")),
     ("holdings or P&L", re.compile(r"你的成本|你的持股|你持有|你買在|持股成本|損益|未實現|庫存")),
     ("dealer flows presented as the main point", re.compile(
         r"自營商[^。\n]{0,30}(最大|最主要|主要的|最強|最重)|(最大|最主要)[^。\n]{0,20}自營商")),
@@ -130,13 +141,20 @@ MARKS_RULE = ("Marks content in the simple report", re.compile(r"Marks|鐘擺|�
 LABEL_NUMBERS = {14.0, 20.0, 30.0, 50.0, 52.0, 60.0, 70.0, 100.0, 120.0}  # RSI14, MA20, 52 週, 100% ...
 DATE = re.compile(r"\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s*月\s*\d{1,2}\s*日|\b\d{1,2}/\d{1,2}\b|"
                   r"(?:19|20)\d{2}\s*(?:年|財年|Q[1-4])|Q[1-4]|第\s*\d\s*季")
-URL = re.compile(r"https?://\S+")
+URL = re.compile(r"https?://[!-~]+")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 PCT = re.compile(r"([+\-−－]?)\s*(\d[\d,]*(?:\.\d+)?)\s*%")
 # 「降到 18.3%」 names a level, not a change, so 到 / 至 are not accepted here.
 UP = re.compile(r"(漲|升|增|多|成長)[了約近達為是\s]*$")
 DOWN = re.compile(r"(跌|降|減|少|掉|衰退)[了約近達為是\s]*$")
 SMALL_OK = 12  # small counts (2 輪, 3 個, 12 個角色) need no source
+IF_WORD = re.compile(r"如果|假如|假設|若(?!干)|要是|一旦|只要|萬一|除非|當[^。，]{1,14}時")
+CONDITION = re.compile(IF_WORD.pattern + "|是否|會不會|有沒有")
+STREAK = re.compile(r"連(續)?\s*(\d+|[兩二三四五六七八九十]+|好?幾)\s*(個\s*月|個?\s*季)(?!合計|加總)|"
+                    r"一季比一季|一個月比一個月")
+PCT_FIELD = re.compile(r"pct|percent|yield")
+# 漲跌 -8% / 增減 -3% carry no direction, so their sign stays.
+DOUBLE_MINUS = re.compile(r"((?<![漲增升多])[跌降減少]|衰退)(了|約)?\s*[-−－](?=\d)")
 
 # One way to write numbers and quarters in reader-facing text (see tidy()).
 BARE_BIG = re.compile(r"(?<![\d,.A-Za-z])(\d{4,})(\.\d+)?(?![\d,]|\.\d)")
@@ -180,7 +198,16 @@ def tidy(text, code=""):
             frac = ""
         return f"{int(whole):,}{frac}"
     text = BARE_BIG.sub(number, text)
+    text = DOUBLE_MINUS.sub(lambda m: f"{m.group(1)}{m.group(2) or ''} ", text)   # 跌了 -8% -> 跌了 8%
     return re.sub(r"\x00(\d+)\x00", lambda m: protected[int(m.group(1))], text)
+
+
+ZERO_WIDTH = re.compile("[\u200b-\u200f\u2060\ufeff]")
+
+
+def readable(text):
+    """The text as a reader sees it, without the fixed reminder line and links."""
+    return URL.sub(" ", DISCLAIMER.sub(" ", ZERO_WIDTH.sub("", str(text))))
 
 
 def numbers(text):
@@ -196,7 +223,7 @@ def numbers(text):
 
 def figures(text):
     """Numbers that are data (not dates, not small counts, not label numbers)."""
-    text = DISCLAIMER.sub(" ", URL.sub(" ", str(text)))
+    text = readable(text)
     return {n for n in numbers(DATE.sub(" ", text))
             if not (n <= SMALL_OK and n == int(n)) and n not in LABEL_NUMBERS}
 
@@ -204,8 +231,9 @@ def figures(text):
 def json_values(node, vals, signed=None):
     """Collect numbers from JSON values only (keys like 'ma120' are ignored)."""
     if isinstance(node, dict):
-        for v in node.values():
-            json_values(v, vals, signed)
+        for k, v in node.items():
+            if k != "fetched_at":      # a clock time is not data
+                json_values(v, vals, signed)
     elif isinstance(node, list):
         for v in node:
             json_values(v, vals, signed)
@@ -229,8 +257,8 @@ def read_text(folder, name):
 
 def load_sources(folder):
     """(known numbers, signed numbers from the data file, parsed data file).
-    Numbers come from scripts and Longbridge tools only: the data file and
-    the role outputs."""
+    Numbers come from scripts and Longbridge tools only: the data file and, for a
+    US stock, the fundamentals analyst (who reads the saved statements)."""
     trusted, signed, data = set(), set(), None
     for name in DATA_JSON:
         path = os.path.join(folder, name)
@@ -242,16 +270,19 @@ def load_sources(folder):
         except (OSError, ValueError):
             continue
         json_values(data, trusted, signed)
-    roles = set()
-    for name in SOURCE_MD:
-        roles.update(numbers(read_text(folder, name)))
-    known = trusted | roles | LABEL_NUMBERS
-    return known, signed, data
+    if not isinstance(data, dict):
+        return set(), signed, None
+    if (data.get("stock") or {}).get("market") == "us":
+        report = read_text(folder, "1_fundamentals.md")
+        trusted.update(numbers(report))
+        # Quarterly percentages of a US stock exist only there; percents() reads this.
+        data["fundamentals_pct"] = [float(m.group(2).replace(",", "")) for m in PCT.finditer(report)]
+    return trusted, signed, data
 
 
 def wording_problems(label, text, simple=False):
     """Banned wording in one piece of text (also used for glossary entries)."""
-    text = DISCLAIMER.sub(" ", URL.sub(" ", str(text)))
+    text = readable(text)
     problems = []
     for name, pattern in RULES + ([MARKS_RULE] if simple else []):
         for m in pattern.finditer(text):
@@ -272,8 +303,8 @@ def context_problems(label, text, data):
     """US reports carry no cyclical warning; no report states why a price moved
     or carries a link (there are no news sources)."""
     problems = [f"{label}: link 「{m.group(0)}」; reports carry no source links, remove it"
-                for m in URL.finditer(DISCLAIMER.sub(" ", str(text)))]
-    text = DISCLAIMER.sub(" ", URL.sub(" ", str(text)))
+                for m in URL.finditer(str(text))]
+    text = readable(text)
     if (data.get("stock") or {}).get("market") == "us":
         for m in US_CYCLE.finditer(text):
             problems.append(f"{label}: cyclical wording in a US report 「{m.group(0)}」")
@@ -283,8 +314,8 @@ def context_problems(label, text, data):
     return problems
 
 
-def number_problems(label, text, known, signed):
-    text = DISCLAIMER.sub(" ", URL.sub(" ", str(text)))
+def number_problems(label, text, known, signed, data):
+    text = readable(text)
     problems = []
     # Direction of a percentage must match the data when the data has one sign only.
     for m in PCT.finditer(text):
@@ -302,10 +333,37 @@ def number_problems(label, text, known, signed):
     for n in numbers(DATE.sub(" ", text)):
         if n <= SMALL_OK and n == int(n):
             continue
-        if n not in known:
+        if n not in known and n not in LABEL_NUMBERS:
             shown = int(n) if n == int(n) else n
-            problems.append(f"{label}: number {shown} is not in any role output or data file")
+            problems.append(f"{label}: number {shown} is not in the data file; copy a number from it or leave it out")
+    # A scenario threshold must be a number of this stock, not an invented round one.
+    allowed = percents(data)
+    for sentence in re.split(r"[。\n]", text):
+        if IF_WORD.search(sentence):
+            for m in PCT.finditer(sentence):
+                value = float(m.group(2).replace(",", ""))
+                if value and value not in allowed:
+                    problems.append(f"{label}: invented threshold {m.group(2)}%; use a number from the data file "
+                                    "or say 比這次多 / 比這次少")
     return problems
+
+
+def percents(node, key=""):
+    """Every percentage in the data file (fields that hold one by name)."""
+    if isinstance(node, dict):
+        return set().union(*(percents(v, k) for k, v in node.items()))
+    if isinstance(node, list):
+        return set().union(*(percents(v, key) for v in node))
+    if isinstance(node, (int, float)) and not isinstance(node, bool) and PCT_FIELD.search(key):
+        return {abs(float(node))}
+    return set()
+
+
+def streak_problems(label, text):
+    """A counted streak is a number the model made up. A future condition is fine."""
+    return [f"{label}: 「{m.group(0)}」 is a count of your own; say the fact without a streak"
+            for sentence in re.split(r"[。\n]", readable(text)) if not CONDITION.search(sentence)
+            for m in STREAK.finditer(sentence)]
 
 
 def leak_problems(label, text):
@@ -339,7 +397,15 @@ def check(folder, simple=False):
 
     if not isinstance(plain.get("headline"), str) or not plain["headline"].strip():
         problems.append("headline is missing or empty")
-    sections = {s.get("id"): s.get("text", "") for s in plain.get("sections", []) if isinstance(s, dict)}
+    raw, new_terms = plain.get("sections", []), plain.get("new_terms", [])
+    if not isinstance(raw, list) or not all(
+            isinstance(s, dict) and isinstance(s.get("id"), str) and isinstance(s.get("text", ""), str) for s in raw):
+        return problems + ["sections must be a list of {\"id\": text, \"text\": text}"]
+    if not isinstance(new_terms, list):
+        return problems + ["new_terms must be a list"]
+    sections = {s["id"]: s.get("text", "") for s in raw}
+    if len(sections) != len(raw):
+        problems.append("the same section id appears twice")
     # A section without enough evidence is left out on purpose.
     if not any(str(sections.get(sid, "")).strip() for sid in section_ids):
         problems.append("no section has content")
@@ -356,11 +422,13 @@ def check(folder, simple=False):
     for label, text in texts:
         problems += wording_problems(label, text, simple)
         problems += context_problems(label, text, data)
-        problems += number_problems(label, text, known, signed)
+        problems += number_problems(label, text, known, signed, data)
+        problems += streak_problems(label, text)
     if not simple:
         problems += density_problems(sections, section_ids)
-    for t in plain.get("new_terms", []):
-        if not (isinstance(t, dict) and t.get("term") and t.get("lede") and isinstance(t.get("how", []), list)):
+    for t in new_terms:
+        if not (isinstance(t, dict) and isinstance(t.get("term"), str) and t["term"]
+                and isinstance(t.get("lede"), str) and t["lede"] and isinstance(t.get("how", []), list)):
             problems.append(f"bad new_terms entry: {t}")
             continue
         label = f"new_terms '{t['term']}'"
@@ -405,22 +473,32 @@ def density_problems(sections, section_ids):
     return problems
 
 
+def fixed_line(line):
+    m = FAILED_LINE.fullmatch(line)
+    if m:
+        return all(part in FAILED_PARTS for part in m.group(1).split("、"))
+    return any(p.fullmatch(line) for p in REPLY_LINES)
+
+
 def check_text(folder, path):
-    """Check a plain-text chat reply (marks-check) against the same rules."""
+    """Check a plain-text chat reply against the same rules."""
     if not os.path.exists(path):
         path = os.path.join(folder, path)
     try:
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-    except OSError as e:
+    except (OSError, ValueError) as e:
         return [f"cannot read text: {e}"]
     known, signed, data = load_sources(folder)
     if data is None:
         return ["no stock.json or stock_us.json in the run folder"]
-    # The script's own failure line is allowed as it is.
-    text = "\n".join(line for line in text.splitlines() if not line.startswith("這次少了："))
+    # Only whole fixed lines skip the checks.
+    text = "\n".join(line for line in text.splitlines() if not fixed_line(line.strip()))
     problems = (wording_problems("reply", text) + context_problems("reply", text, data)
-                + number_problems("reply", text, known, signed))
+                + number_problems("reply", text, known, signed, data) + streak_problems("reply", text))
+    first = next((line for line in text.splitlines() if line.strip()), "")
+    if not first.startswith("【"):
+        problems.append("reply: the first characters must be 【")
     if "鐘擺" in text:
         problems.append("reply: say 市場情緒 in chat, not 鐘擺")
     code = (data.get("stock") or {}).get("id", "")

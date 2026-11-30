@@ -46,8 +46,8 @@ It prints one JSON object: `status`, `run` (the new run folder), `stock`, `as_of
    - `financial_report_latest`: symbol `<TICKER>.US`, no `_jq` -> `<run>/earnings_us.json`
    - `static_info`: symbols `["<TICKER>.US"]`, `_jq` `[.[] | {symbol, name_hk, name_en}]` -> `<run>/info.json`
    - `financial_statement`: symbol `<TICKER>.US`, kind `IS`, report `qf`, periods `8` -> `<run>/statements_us.json`
-4. Run `python scripts/us_stock_data.py <run>` (Bash tool). It writes `<run>/stock_us.json` and prints the same kind of JSON as the Taiwan script. If it prints `next`, make exactly that tool call (use the `_jq` printed under it), write the result verbatim to `<run>/raw_52w.json`, and run the script once more. If that tool call fails, go on without it.
-   - `status` is `error`: fetch and write `candles.json` once more and run the script again. Still `error`: reply with only its `say` sentence and stop.
+4. Run `python scripts/us_stock_data.py <run>` (Bash tool). It writes `<run>/stock_us.json` and prints the same kind of JSON as the Taiwan script. If it prints `next`, make exactly that tool call (use the `_jq` printed under it), write the result verbatim to `<run>/raw_52w.json`, and run the script once more. If that tool call fails, write `{}` to that file and run the script once more.
+   - `status` is `error`: fetch and write the files of step 3 once more and run the script again. Still `error`: reply with only its `say` sentence and stop.
    - `stock.kind` is `etf`: reply with only the lines in `text.etf`. Stop.
 
 ## Step 2 - Analysts (subagents, in parallel)
@@ -91,16 +91,18 @@ Do not weigh the two sides against each other. Do not include any Marks content 
    ```
    Section ids, in this order, leaving out any without evidence: `market`, `fundamentals`, `sentiment` (TW chip flows only), `bull`, `bear`, `scenarios`. There is no news section; the check rejects one.
    The script adds the 資料時間 line, the 5-year position card, the key data tables and the data source line. Do not write those.
-   Each section: 2-4 short sentences, facts first, one everyday comparison where it helps. Copy numbers exactly, with their sign, from the data file or the analyst reports. Keep jargon as is (RSI, 融資 ...) because the reader can tap it. Put jargon that is not in `data/glossary.json` into `new_terms`, explained in words only (no numbers).
+   Each section: 2-4 short sentences, facts first, one everyday comparison where it helps. Copy numbers exactly from the data file (US: also from the fundamentals report); every other number is rejected. Keep jargon as is (RSI, 融資 ...) because the reader can tap it. Put jargon that is not in `data/glossary.json` into `new_terms`, explained in words only (no numbers).
 2. Render (it checks the text first):
    ```bash
    python scripts/render_report_html.py <run> auto --simple
    ```
-   If it prints `FAIL`, fix only the listed problems in `7_plain.json` and run it again. At most 2 retries. Do this silently: write no message to the user about the check, the problems or the fixing.
+   If it prints `FAIL`, fix only the listed problems in `7_plain.json` and run it again. At most 3 retries. Do this silently: write no message to the user about the check, the problems or the fixing.
    On success it prints the saved file, the 資料時間 line and the title.
 3. Publish that file as a private artifact, using the printed title. Do not edit the HTML by hand.
 
 ## Output (phone-friendly)
+
+Write the whole reply below to `<run>/reply.txt`, run `python scripts/check_plain.py <run> --text reply.txt`, and fix only what it lists (at most 2 retries, silently). Then send exactly that text. The path in the 網頁沒發布成功 line is the relative `out/reports/...` path the script printed.
 
 The whole chat reply is exactly this, nothing before it and nothing after it except the allowed last lines. Its first characters are 【. Write no text to the user at any earlier point of the run (no 「正在修」, no note about a check or a retry):
 
@@ -124,6 +126,6 @@ Allowed last lines, each only when it applies:
 - `text.missing` from the data script, unchanged.
 - An analyst subagent returned an error: one line 「這次少了：<面向>（資料抓取失敗）」. An analyst that simply had nothing to report is not a failure and gets no line.
 - Publishing failed: leave out the 白話詳細報告 line and add one last line 「網頁沒發布成功，報告檔在：<the saved file the render script printed>」.
-- No HTML after 2 retries: leave out the 白話詳細報告 line and add one last line 「這次沒有做出網頁報告。」
+- No HTML after 3 retries: leave out the 白話詳細報告 line and add one last line 「這次沒有做出網頁報告。」
 
 No progress notes, no mention of tools, plugins, hooks or errors. Apart from the two fixed 想看 lines, add no other next-step menu or offers. If the user asked 「可以買嗎」, the reply is the same; the 【提醒】 line already says the decision is theirs.

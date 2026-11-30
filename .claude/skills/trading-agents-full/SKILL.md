@@ -52,11 +52,13 @@ Launch `ta-portfolio-manager` with every file above. Save to `<run>/6_final.md`.
    ```bash
    python scripts/render_report_html.py <run> auto
    ```
-   If it prints `FAIL`, launch `ta-plain-writer` again with the printed problems and ask it to fix only those. At most 2 retries. Do this silently: write no message to the user about the check, the problems or the fixing.
+   If it prints `FAIL`, launch a NEW `ta-plain-writer` with the Agent tool (never message the old one, never in the background), give it the printed problems and ask it to fix only those. At most 3 retries. Do this silently: write no message to the user about the check, the problems or the fixing.
    On success it prints the saved file, the 資料時間 line and the title.
 3. Publish that file as a private artifact, using the printed title. Do not edit the HTML by hand.
 
 ## Output (phone-friendly)
+
+Write the whole reply below to `<run>/reply.txt`, run `python scripts/check_plain.py <run> --text reply.txt`, and fix only what it lists (at most 2 retries, silently). Then send exactly that text. The path in the 網頁沒發布成功 line is the relative `out/reports/...` path the script printed.
 
 The whole chat reply is exactly this, nothing before it and nothing after it except the allowed last lines. Its first characters are 【:
 
@@ -74,8 +76,8 @@ The whole chat reply is exactly this, nothing before it and nothing after it exc
 
 Allowed last lines, each only when it applies:
 - `text.missing` from the data script, unchanged.
-- A subagent returned an error: its part is left out of the HTML, and one line 「這次少了：<角色>（資料抓取失敗）」.
+- A subagent returned an error: its part is left out of the HTML, and one line 「這次少了：<card title of the role, without the part in brackets>（資料抓取失敗）」.
 - Publishing failed: leave out the 白話詳細報告 line and add one last line 「網頁沒發布成功，報告檔在：<the saved file the render script printed>」.
-- No HTML after 2 retries: leave out the 白話詳細報告 line and add one last line 「這次沒有做出網頁報告。」
+- No HTML after 3 retries: leave out the 白話詳細報告 line and add one last line 「這次沒有做出網頁報告。」
 
 No progress notes at any point, no next-step menu, no mention of tools, plugins, hooks or errors.

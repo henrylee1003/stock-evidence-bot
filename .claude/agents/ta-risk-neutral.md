@@ -14,4 +14,6 @@ If the inputs have no data on something (for example debt), do not mention it.
 Use only numbers from the data file and the analyst reports. Do not repeat a number an earlier reviewer already gave; refer to the fact in words. Reply in Traditional Chinese, 3-5 lines, starting with your role name. No verdict on the stock.
 
 Writing rules of the `trading-agents` skill apply (section "Writing rules"): no media news and no web search, never say why a price moved, no MA or MACD values in text, thousands separators, quarters as 「2026 Q3」.
+Never say what the data does not contain; use only what it does contain.
+
 Follow the Report rules in AGENTS.md (no advice or rating, evidence rule, one closing date, plain words). Read only the files you are given; never print environment variables or tokens.

@@ -19,10 +19,9 @@ Run from the repo root. Scratch files go in `out/` (git-ignored). Add `--schedul
 
 2. **Check status:**
    ```bash
-   mkdir -p out
    python scripts/render_us.py out/us_quote.json
    ```
-   If the output is a notice with no numbers (休市 / 還沒收盤 / 失敗), output that exactly and stop.
+   If the output is a notice with no numbers (休市 / 還沒收盤 / 失敗), output that exactly as your whole final message and stop: no explanation, no diagnosis, no offer.
    Otherwise note the session date in the header.
 
 3. **SOX (費城半導體指數) by web search.** Find the SOX close and % change for the session date.
@@ -35,7 +34,7 @@ Run from the repo root. Scratch files go in `out/` (git-ignored). Add `--schedul
 
 4. **Render:**
    ```bash
-   python scripts/render_us.py out/us_quote.json out/us_sox.json > out/us_report.txt
+   python scripts/render_us.py out/us_quote.json out/us_sox.json --out=out/us_report.txt
    ```
    If step 3 found nothing, leave out `out/us_sox.json` from this command.
 
@@ -44,7 +43,7 @@ Run from the repo root. Scratch files go in `out/` (git-ignored). Add `--schedul
    Append 3 lines after one blank line:
    ```
    📰 <headline in Traditional Chinese, ≤ 30 chars>
-   → <why it moved the market, one sentence, ≤ 40 chars>
+   → <why it moved the market, one sentence, ≤ 40 chars, no numbers that are not in the article>
    來源：<outlet> <M/D> <URL>
    ```
 

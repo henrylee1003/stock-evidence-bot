@@ -1,4 +1,4 @@
-# Usage: python scripts/render_tw.py <tw_data.json>
+# Usage: python scripts/render_tw.py <tw_data.json> [--out=FILE]
 # Description: Turn the JSON from tw_data.py into the fixed numeric block of the
 #              Taiwan daily report. Numbers are only ever written by this script,
 #              never typed by the model.
@@ -8,8 +8,12 @@
 # Dependencies: Python 3.9+ standard library only
 
 import json
+import os
 import sys
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tw_data import emit  # noqa: E402
 
 WEEKDAY = "一二三四五六日"
 
@@ -52,7 +56,7 @@ def main():
     with open(sys.argv[1], encoding="utf-8") as fh:
         data = json.load(fh)
     sys.stdout.reconfigure(encoding="utf-8")
-    print(render(data))
+    emit(render(data))
 
 
 if __name__ == "__main__":

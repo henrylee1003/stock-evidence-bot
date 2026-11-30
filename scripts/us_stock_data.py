@@ -10,12 +10,12 @@
 #              small PE comes with higher earnings, when the data shows it).
 #              When the real 52-week prices are still needed, the summary's
 #              `next` gives the exact tool call.
-# Input: <run>/quote.json and <run>/candles.json (required); optional
+# Input: <run>/quote.json and <run>/candles.json (required); if fetched,
 #        <run>/pe_history.json, <run>/earnings_us.json, <run>/info.json,
 #        <run>/raw_52w.json. See the trading-agents skill for each tool call.
 # Output: <run>/stock_us.json and a short JSON summary on stdout. A field that
-#         cannot be computed honestly is null. `failed` lists only saved files
-#         that could not be used.
+#         cannot be computed honestly is null. `failed` lists the parts
+#         that could not be fetched or used.
 # Dependencies: Python 3.9+ standard library only
 
 import json
@@ -157,20 +157,23 @@ def build(folder, now):
         except (ValueError, TypeError) as e:
             print(f"valuation: {e}", file=sys.stderr)
             out["failed"].append("valuation")
-    elif state != "absent":
+    else:
         out["failed"].append("valuation")
     earnings_raw, state = load(folder, "earnings_us.json")
     earnings = earnings_section(earnings_raw) if state == "ok" else None
     if earnings:
         out["earnings"] = earnings
-    elif state == "bad":
-        out["failed"].append("earnings")
 
     # A fund has neither earnings nor a PE: only price and trend are shown.
     v = out.get("valuation") or {}
-    if state == "ok" and not earnings and "valuation" in out and v.get("PER") is None and not v.get("points"):
+    no_pe = v.get("PER") is None and not v.get("points")
+    if state == "ok" and not earnings and "valuation" in out and no_pe:
         out["stock"]["kind"] = "etf"
         out.pop("valuation", None)
+    elif not earnings:
+        if no_pe:        # cannot tell a company from a fund
+            raise Failure("data_failed", "財報和本益比資料沒有抓到，請再抓一次。")
+        out["failed"].append("earnings")
     if out["failed"]:
         out["status"] = "partial"
 
@@ -188,7 +191,8 @@ def build(folder, now):
         title = " ".join(x for x in (out["stock"]["name"], ticker) if x)
         text["etf"] = ([f"【{title}】", "目前還不支援 ETF 的分析，這裡只列價格和走勢。",
                         f"資料時間：{text['data_time']}"]
-                       + trend_lines(price, "美元") + [DISCLAIMER.replace("證據", "資料")])
+                       + trend_lines(price, "美元") + [DISCLAIMER.replace("證據", "資料")]
+                       + ([text["missing"]] if text["missing"] else []))
     out["text"] = text
     return out, next_call
 

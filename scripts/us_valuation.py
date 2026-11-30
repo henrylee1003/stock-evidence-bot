@@ -1,5 +1,4 @@
-# Usage: python scripts/us_valuation.py <pe_history.json> <closing date> [<close> <quote last_done>]
-#        e.g. python scripts/us_valuation.py out/ta/MU_x/pe_history.json 2026-11-20 594.51 594.51
+# Usage: imported by us_stock_data.py
 # Description: Decide a US stock's current PE and rank it in its own 5-year
 #              history, always the same way. The current PE and its date come
 #              from the Longbridge valuation_history overview saved by the host
@@ -10,15 +9,13 @@
 #              numbers, 5-year coverage); if it fails, no rank is given.
 #              low_rank_with_higher_earnings() decides the one fixed sentence
 #              for a low rank that comes with clearly higher trailing earnings.
-#              Normally called through scripts/us_stock_data.py.
 # Input: pe_history.json = {"date": "2026 年 11 月 20 日", "current": "7.92x",
 #        "count": N, "series": [[date, pe], ...]} oldest first. Numeric strings
 #        are accepted.
-# Output: JSON on stdout: PER, its source and date, PER_percentile_5y,
+# Output: a dict: PER, its source and date, PER_percentile_5y,
 #         PER_range_5y, unit of the history (日子 / 星期 / 月份), points.
 # Dependencies: Python 3.9+ standard library only
 
-import json
 import os
 import re
 import sys
@@ -157,7 +154,7 @@ def valuation(data, closing_date, close=None, last_done=None, candle_rows=None):
 
 
 def low_rank_with_higher_earnings(val, data, close, candle_rows):
-    """D21: decide whether the fixed sentence 「本益比小，是因為公司這陣子賺得多。」 applies.
+    """Decide whether the fixed sentence 「本益比小，是因為公司這陣子賺得多。」 applies.
     Needs both: the 5-year PE rank is low, and trailing earnings per share are
     clearly higher than a year earlier. Trailing EPS is price / PE at each date
     (PE is a trailing figure); the year-ago price comes from the forward-adjusted
@@ -198,22 +195,3 @@ def low_rank_with_higher_earnings(val, data, close, candle_rows):
     out["trailing_eps_ratio"] = round(ratio, 2)
     out["applies"] = out["rank_low"] and ratio >= EARNINGS_UP_RATIO
     return out
-
-
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) not in (3, 5):
-        raise SystemExit("usage: us_valuation.py <pe_history.json> <closing date> [<close> <quote last_done>]")
-    try:
-        with open(sys.argv[1], encoding="utf-8") as fh:
-            data = json.load(fh)
-        close, last_done = (float(sys.argv[3]), float(sys.argv[4])) if len(sys.argv) == 5 else (None, None)
-        out = valuation(data, to_date(sys.argv[2]).isoformat(), close, last_done)
-    except (OSError, ValueError, TypeError, AttributeError) as e:
-        print(json.dumps({"status": "error", "error": str(e)}, ensure_ascii=False))
-        sys.exit(1)
-    print(json.dumps(out, ensure_ascii=False, indent=2))
-
-
-if __name__ == "__main__":
-    main()

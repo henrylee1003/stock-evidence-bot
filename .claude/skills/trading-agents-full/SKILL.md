@@ -21,12 +21,12 @@ Exactly Step 1 of the `trading-agents` skill (including its stops: unknown stock
 ## Step 2 - Analyst team (parallel)
 
 Exactly Step 2 of the `trading-agents` skill: `ta-market-analyst`, `ta-fundamentals-analyst` and, for a Taiwan stock only, `ta-sentiment-analyst`, in ONE message, replies saved to `<run>/1_*.md`. No news analyst, no media news and no web search, here or in any later step.
-Below, "the reports" means: `<run>/1_market.md`, `<run>/1_fundamentals.md`, `<run>/1_sentiment.md` (TW) and the data file. Pass no other file to a role (except `statements_us.json` in Step 2).
+Below, "the reports" means: `<run>/1_market.md`, `<run>/1_fundamentals.md`, `<run>/1_sentiment.md` (TW) and the data file. Besides the files a step names, pass no other file to a role.
 
 ## Step 3 - Bull/bear debate (2 rounds, sequential)
 
 Order: bull round 1 -> bear round 1 -> bull round 2 -> bear round 2.
-For each turn launch `ta-bull-researcher` or `ta-bear-researcher` with: the reports, `<run>/2_debate.md`, and the round number. Append each reply to `<run>/2_debate.md` before the next turn.
+For each turn launch `ta-bull-researcher` or `ta-bear-researcher` with: the reports, `<run>/2_debate.md` (if it exists), and the round number. Append each reply to `<run>/2_debate.md` before the next turn.
 
 ## Step 4 - Research manager (sets out what each side looks at)
 
@@ -39,7 +39,7 @@ Launch `ta-trader` with `<run>/3_plan.md` and the reports. Save to `<run>/4_trad
 ## Step 6 - Permanent-loss check (1 round, sequential)
 
 Order: `ta-risk-aggressive` (暫時派) -> `ta-risk-conservative` (永久派) -> `ta-risk-neutral` (分辨派).
-Give each: `<run>/4_trader.md`, `<run>/3_plan.md`, the reports, and `<run>/5_risk.md`. Append each reply to `<run>/5_risk.md` before the next.
+Give each: `<run>/4_trader.md`, `<run>/3_plan.md`, the reports, and `<run>/5_risk.md` (if it exists). Append each reply to `<run>/5_risk.md` before the next.
 
 ## Step 7 - Marks check
 

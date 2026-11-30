@@ -34,7 +34,7 @@
 
 登入時如果列出權限，**只同意行情和財報這類讀取權限，不要同意下單或交易。**
 
-**本工具沒有下單功能。** Longbridge 那邊有，所以多加了鎖：Claude Code 用 `.claude/settings.json` 擋下單和帳戶工具；Codex 用 `.codex/config.toml` 只開 9 個行情和財報工具（要信任資料夾才生效，也只管這個連線）。Longbridge 以後如果新增工具，Claude Code 的名單不會自動更新，所以登入時還是不要同意交易權限。
+**本工具沒有下單功能。** Longbridge 那邊有，所以多加了鎖：Claude Code 擋下單和帳戶工具；Codex 只開 9 個行情和財報工具（要信任資料夾，也只管這個連線）。Claude Code 的鎖不會自動認得以後的新工具，所以還是不要同意交易權限。
 
 ## 怎麼用
 
@@ -49,17 +49,6 @@
 | 美股大盤 | `昨晚美股怎樣` | `昨晚美股怎樣` |
 
 HTML 報告會存在 `out/reports/`。
-
-## 給 AI 的安裝步驟
-
-1. 檢查 `git --version` 和 Python 版本（3.9 以上，指令可能是 `python`、`python3` 或 `py -3`）。缺少就告訴使用者去哪裡安裝，然後停下。不要自行安裝系統軟體。
-2. 如果目前資料夾已經是這個 repo，直接用。否則問使用者要放哪裡，再執行 `git clone https://github.com/henrylee1003/stock-evidence-bot.git`。目標資料夾已存在就停下來問，不要覆蓋或刪除。
-3. 不需要安裝 Python 套件，也不需要 token。
-4. 在 repo 資料夾執行 `python scripts/tw_stock_data.py 2330`。輸出的 `status` 是 `ok` 或 `partial` 才算台股可用。失敗就照實說，不要說裝好了。
-5. 問使用者要不要看美股。要的話，請使用者照「連接 Longbridge」自己登入。不要代為登入、同意權限或索取密碼。
-6. 最後告訴使用者：資料夾位置、測試結果、哪些還沒做，以及「請在這個資料夾開新對話，輸入：分析 2330」。
-
-不要修改使用者的全域設定、放寬權限、建立排程，或碰 repo 以外的檔案。
 
 ## 每日排程（選用）
 
@@ -83,3 +72,14 @@ HTML 報告會存在 `out/reports/`。
 
 這是整理公開資料的學習工具，不是投資建議。資料的使用請遵守各資料商的條款。
 研究角色的架構參考 [TradingAgents](https://github.com/TauricResearch/TradingAgents)，Marks 檢查的想法來自 Howard Marks《投資最重要的事》。本專案與它們都沒有關係。
+
+## 給 AI 的安裝步驟
+
+1. 檢查 `git --version` 和 Python 版本（3.9 以上，指令可能是 `python`、`python3` 或 `py -3`）。缺少就告訴使用者去哪裡安裝，然後停下。不要自行安裝系統軟體。
+2. 如果目前資料夾已經是這個 repo，直接用。否則問使用者要放哪裡，再執行 `git clone https://github.com/henrylee1003/stock-evidence-bot.git`。目標資料夾已存在就停下來問，不要覆蓋或刪除。
+3. 不需要安裝 Python 套件，也不需要 token。
+4. 在 repo 資料夾執行 `python scripts/tw_stock_data.py 2330`。輸出的 `status` 是 `ok` 或 `partial` 才算台股可用。失敗就照實說，不要說裝好了。
+5. 問使用者要不要看美股。要的話，請使用者照「連接 Longbridge」自己登入。不要代為登入、同意權限或索取密碼。
+6. 最後告訴使用者：資料夾位置、測試結果、哪些還沒做，以及「請在這個資料夾開新對話，輸入：分析 2330」。
+
+不要修改使用者的全域設定、放寬權限、建立排程，或碰 repo 以外的檔案。

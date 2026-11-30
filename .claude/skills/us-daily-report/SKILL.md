@@ -22,7 +22,7 @@ Run from the repo root. Scratch files go in `out/` (git-ignored). Add `--schedul
    mkdir -p out
    python scripts/render_us.py out/us_quote.json
    ```
-   If the output is a one-line notice (休市 / 還沒收盤 / 失敗), output that exactly and stop.
+   If the output is a notice with no numbers (休市 / 還沒收盤 / 失敗), output that exactly and stop.
    Otherwise note the session date in the header.
 
 3. **SOX (費城半導體指數) by web search.** Find the SOX close and % change for the session date.

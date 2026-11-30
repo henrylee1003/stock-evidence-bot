@@ -4,7 +4,7 @@
 #              never typed by the model.
 # Input: Path to the JSON file produced by tw_data.py.
 # Output: The report header + numeric lines on stdout (UTF-8). For a closed
-#         market or a fetch failure, a single-line notice instead.
+#         market or a fetch failure, a notice with no numbers instead.
 # Dependencies: Python 3.9+ standard library only
 
 import json

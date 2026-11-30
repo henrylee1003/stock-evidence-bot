@@ -6,15 +6,13 @@
 #              (no Marks section). It first runs the same checks as
 #              check_plain.py and writes nothing when they fail. Numbers, the
 #              資料時間 line and the 5-year position card come straight from the
-#              data file; the role texts come from 7_plain.json. The report has
-#              no news section and no news links. Jargon terms from
+#              data file; the role texts come from 7_plain.json. Jargon terms from
 #              data/glossary.json (and the writer's new_terms) become tappable /
 #              hoverable explanations; a term is tappable only the first time it
 #              appears in a card.
 #              Rendering the same run again replaces that run's file, so one
 #              run leaves one final report.
 # Input: Folder with 7_plain.json and stock.json (TW) or stock_us.json (US).
-#        Never reads holdings.
 # Output: One self-contained HTML file (inline CSS/JS, no external requests);
 #         prints the saved path, the 資料時間 line and the title. On a failed
 #         check prints "FAIL" plus the problems and exits 1.
@@ -354,7 +352,6 @@ def build(folder, simple=False):
     fetched = str(data.get("fetched_at", ""))[:16].replace("T", " ")
     base_src = (f"股價、本益比、財報：Longbridge（抓取時間 {fetched}）" if us
                 else f"股價、法人、融資融券、本益比、營收、財報：FinMind（抓取時間 {fetched}）")
-    src_items = [f"<li>{html.escape(base_src)}</li>"]
 
     terms.new_card()
     headline = terms.mark(check_plain.tidy(plain.get("headline", ""), code))
@@ -387,7 +384,7 @@ def build(folder, simple=False):
 <h2>關鍵數據</h2>
 {data_block}
 <h2>資料來源</h2>
-<ul class="src">{''.join(src_items)}</ul>
+<ul class="src"><li>{html.escape(base_src)}</li></ul>
 <h2>名詞表</h2>
 {gl_items or '<p>（這份報告沒有用到名詞表裡的詞）</p>'}
 <footer>{foot}</footer>

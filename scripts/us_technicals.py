@@ -1,18 +1,16 @@
-# Usage: python scripts/us_technicals.py <candles.json> <quote.json>
+# Usage: imported by us_stock_data.py
 # Description: Compute the same technical indicators as Taiwan stocks (MA, RSI,
 #              MACD, 20-day return) from Longbridge daily candles. Rejects the
 #              file if it no longer matches the tool's own count and sums, so a
 #              copying mistake cannot reach the report. Drops the last candle
 #              when the market has not closed yet, so every number is a close.
 #              A value that needs more history than exists is null.
-#              Normally called through scripts/us_stock_data.py.
 # Input: candles.json = {"count": N, "sum": {"high","low","close","volume"},
 #        "rows": [[date, high, low, close, volume], ...]} oldest first
 #        (forward-adjusted); quote.json = Longbridge quote array for the stock.
-# Output: JSON on stdout with status ok, or status error (exit 1).
+# Output: a dict of indicators; raises ValueError when the data is not valid.
 # Dependencies: Python 3.9+ standard library only
 
-import json
 import os
 import sys
 from datetime import date
@@ -95,23 +93,3 @@ def technicals(data, quote):
             and abs(float(quote["last_done"]) / out["close"] - 1) > 0.01):
         raise ValueError(f"quote last_done {quote['last_done']} differs from candle close {out['close']}")
     return out
-
-
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: us_technicals.py <candles.json> <quote.json>")
-    try:
-        with open(sys.argv[1], encoding="utf-8") as fh:
-            data = json.load(fh)
-        with open(sys.argv[2], encoding="utf-8") as fh:
-            quote = json.load(fh)[0]
-        out = {"status": "ok", **technicals(data, quote)}
-    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
-        print(json.dumps({"status": "error", "error": str(e)}, ensure_ascii=False))
-        sys.exit(1)
-    print(json.dumps(out, ensure_ascii=False, indent=2))
-
-
-if __name__ == "__main__":
-    main()

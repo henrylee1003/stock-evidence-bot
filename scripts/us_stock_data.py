@@ -151,7 +151,7 @@ def build(folder, now):
         try:
             out["valuation"] = valuation(history, price["date"], price["close"],
                                          parse_number(quote.get("last_done")), candles.get("rows"))
-            # D21: low 5-year rank together with clearly higher trailing earnings.
+            # Low 5-year rank together with clearly higher trailing earnings.
             out["valuation"]["low_rank_with_higher_earnings"] = low_rank_with_higher_earnings(
                 out["valuation"], history, price["close"], candles.get("rows"))
         except (ValueError, TypeError) as e:

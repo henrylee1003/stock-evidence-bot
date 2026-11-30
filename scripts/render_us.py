@@ -8,7 +8,7 @@
 # Input:  us_quote.json - Longbridge `quote` output for .DJI.US .SPX.US .IXIC.US .VIX.US
 #         us_sox.json   - {"close": float, "pct": float, "source": str,
 #                          "date": "YYYY-MM-DD", "url": str}
-# Output: Report header + numeric lines on stdout (UTF-8), or a one-line notice.
+# Output: Report header + numeric lines on stdout (UTF-8), or a notice with no numbers.
 # Dependencies: Python 3.9+ standard library only
 
 import json

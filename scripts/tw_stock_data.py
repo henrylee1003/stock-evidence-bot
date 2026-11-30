@@ -38,7 +38,7 @@ RSI_MEMORY = 60               # trading days after which an old gap no longer ma
 MACD_MEMORY = 130
 SHARE_CHANGE_RATIO = 1.2      # implied share count max/min above this = capital changed
 SWING_DRAWDOWN = 0.5          # earnings "truly fell sharply": peak to later trough
-SECTION_LABELS = {"price": "股價走勢", "institutional": "三大法人", "margin": "融資融券",
+SECTION_LABELS = {"institutional": "三大法人", "margin": "融資融券",
                   "valuation": "本益比 5 年位置", "revenue": "月營收", "eps": "每季獲利"}
 DISCLAIMER = "【提醒】這是整理好的證據，不是投資建議。要不要買賣由你自己決定。"
 LOW_PE_SENTENCE = "本益比小，是因為公司這陣子賺得多。"   # a past fact; no forecast, no cycle wording

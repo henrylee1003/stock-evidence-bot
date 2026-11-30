@@ -68,7 +68,7 @@ def taiex_official(d):
 
 
 def taiex_finmind(d):
-    rows = [r for r in finmind("TaiwanStockPrice", d, "TAIEX", d - timedelta(days=10))]
+    rows = finmind("TaiwanStockPrice", d, "TAIEX", d - timedelta(days=10))
     today = [r for r in rows if r["date"] == d.isoformat()]
     if not today:
         raise StaleData("FinMind TAIEX has no row for target date")

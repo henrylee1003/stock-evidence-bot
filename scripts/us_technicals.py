@@ -15,13 +15,14 @@
 import json
 import os
 import sys
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tw_stock_data import indicators, year_back  # same formulas as Taiwan stocks
+from us_calendar import close_time
 
 MIN_ROWS = 2
 COLUMNS = {"high": 1, "low": 2, "close": 3, "volume": 4}
-US_CLOSE = "16:00"   # regular session close, New York time
 
 
 def validate(data):
@@ -47,7 +48,7 @@ def validate(data):
 def finished_rows(rows, quote):
     """Drop the last candle when the quote shows that day's session is still open."""
     stamp = str(quote.get("timestamp", ""))
-    if rows and stamp[:10] == rows[-1][0] and stamp[11:16] < US_CLOSE:
+    if rows and stamp[:10] == rows[-1][0] and stamp[11:16] < close_time(date.fromisoformat(stamp[:10])):
         return rows[:-1], True
     return rows, False
 

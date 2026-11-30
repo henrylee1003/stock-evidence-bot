@@ -12,8 +12,12 @@
 # Dependencies: Python 3.9+ standard library only
 
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from us_calendar import close_time, is_early_close  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
 WEEKDAY = "一二三四五六日"
@@ -56,9 +60,10 @@ def build(quotes, sox=None, scheduled=False, now=None):
         return "error", "美股報告失敗：各指數報價日期不一致", None
     if q[".VIX.US"][2].date() < session:
         return "error", "美股報告失敗：VIX 報價日期比指數舊", None
-    # Index quotes stop updating at the 16:00 close; earlier means market still open.
-    if any(ts.hour < 16 for ts in stamps if ts.date() == session):
-        return "pending", f"{header(session)}\n美股還沒收盤，收盤後（台北 05:00 後）再問。", session
+    # Index quotes stop updating at the close (13:00 on early-close days); earlier means still open.
+    if any(ts.strftime("%H:%M") < close_time(session) for ts in stamps):
+        after = "02:00" if is_early_close(session) else "05:00"
+        return "pending", f"{header(session)}\n美股還沒收盤，收盤後（台北 {after} 後）再問。", session
     if scheduled and session != (now.date() - timedelta(days=1)):
         return "closed", f"{header(now.date() - timedelta(days=1))}\n美股休市，無報告。", None
 

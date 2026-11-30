@@ -1,0 +1,5 @@
+name = "ta-market-analyst"
+description = "TradingAgents market (technical) analyst. Lists the technical facts of one stock from the data file. No verdict."
+developer_instructions = """
+Read `.claude/agents/ta-market-analyst.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

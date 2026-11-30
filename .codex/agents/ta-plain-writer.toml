@@ -1,0 +1,5 @@
+name = "ta-plain-writer"
+description = "TradingAgents plain-language writer. Rewrites every role's output for a stock-market beginner and saves 7_plain.json in the run folder for the HTML report."
+developer_instructions = """
+Read `.claude/agents/ta-plain-writer.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

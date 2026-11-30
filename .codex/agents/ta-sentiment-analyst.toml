@@ -1,0 +1,5 @@
+name = "ta-sentiment-analyst"
+description = "TradingAgents chip-flow analyst for Taiwan stocks only (institutional flows and margin, from the data file). Not used for US stocks. No verdict."
+developer_instructions = """
+Read `.claude/agents/ta-sentiment-analyst.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

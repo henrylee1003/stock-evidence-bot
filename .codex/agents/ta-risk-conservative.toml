@@ -1,0 +1,5 @@
+name = "ta-risk-conservative"
+description = "TradingAgents permanent-loss check, worst-case view. Sets out how a loss could become permanent."
+developer_instructions = """
+Read `.claude/agents/ta-risk-conservative.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

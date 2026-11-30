@@ -1,0 +1,5 @@
+name = "ta-risk-neutral"
+description = "TradingAgents permanent-loss check, tells temporary and permanent apart with checkable signs."
+developer_instructions = """
+Read `.claude/agents/ta-risk-neutral.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

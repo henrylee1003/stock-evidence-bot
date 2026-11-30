@@ -1,0 +1,5 @@
+name = "ta-portfolio-manager"
+description = "TradingAgents Marks-check writer (keeps the portfolio manager slot). Writes the Howard Marks questions for the full report. Gives no rating and no summary verdict."
+developer_instructions = """
+Read `.claude/agents/ta-portfolio-manager.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

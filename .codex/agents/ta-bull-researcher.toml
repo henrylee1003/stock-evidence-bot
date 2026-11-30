@@ -1,0 +1,5 @@
+name = "ta-bull-researcher"
+description = "TradingAgents bull researcher. Sets out the strongest evidence for the stock, round by round against the bear."
+developer_instructions = """
+Read `.claude/agents/ta-bull-researcher.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

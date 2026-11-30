@@ -1,0 +1,14 @@
+# Market data only. The server also has trading tools; the allowlist keeps them out.
+[mcp_servers.longbridge]
+url = "https://mcp.longbridge.com"
+enabled_tools = [
+  "quote",
+  "candlesticks",
+  "valuation_history",
+  "financial_report",
+  "financial_report_latest",
+  "financial_statement",
+  "consensus",
+  "finance_calendar",
+  "static_info",
+]

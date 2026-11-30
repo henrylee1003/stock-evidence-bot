@@ -1,0 +1,5 @@
+name = "ta-fundamentals-analyst"
+description = "TradingAgents fundamentals analyst. Lists revenue, earnings and valuation facts for one stock. No verdict."
+developer_instructions = """
+Read `.claude/agents/ta-fundamentals-analyst.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

@@ -1,0 +1,5 @@
+name = "ta-risk-aggressive"
+description = "TradingAgents permanent-loss check, temporary view. Sets out the evidence that a fall may be only temporary."
+developer_instructions = """
+Read `.claude/agents/ta-risk-aggressive.md` from the repo root and follow everything below its frontmatter. Read no other file except those you are given.
+"""

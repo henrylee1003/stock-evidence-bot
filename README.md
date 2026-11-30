@@ -57,8 +57,73 @@ HTML 報告會存在 `out/reports/`。
 這些 AI 不能代勞：
 
 - **電腦上的排程**：電腦要開著。沒有人在旁邊按同意，所以網路等權限要自己先設好。
-- **雲端排程**：自己授權 GitHub、開放網路，並連上 Longbridge。
-- **Codex 完整版**：自訂角色只支援電腦上的 Codex。
+- **雲端排程**：看下面的「在雲端使用」。
+- **Codex 完整版**：請在電腦上的 Codex 用。
+
+## 在雲端使用（選用）
+
+> **還沒在雲端測過。** 下面照 2026 年 11 月的官方文件寫，畫面可能會變。雲端直接選這個 repo，不用做「給 AI 的安裝步驟」。
+
+### 先看這三件事
+
+- **一次只選這一個 repo，也不要放進 Claude 的 Projects。** 不然下單的鎖不會生效。就算有鎖，登入 Longbridge 也不要同意交易權限。
+- **雲端大多不會先問你同不同意。** 排程預設由另一個 AI 判斷能不能做。有時還是會停下來等你回答，沒收到報告就打開那次執行看看。
+- **把用不到的連接器關掉。** 排程預設會帶上你所有的連接器，只留 Longbridge；只看台股就全部拿掉。
+
+### Claude Code 雲端
+
+這些 AI 不能代勞，要你自己做：
+
+1. 用電腦網頁開 [claude.ai/code](https://claude.ai/code)（要付費方案），照畫面授權 GitHub，選這個 repo。repo 還是私人時，只被邀請不夠，要請擁有者在 GitHub 裝 Claude GitHub App 並勾選這個 repo。
+2. 在環境設定的 **Network access** 選 **Limited**，把網址貼進 **Allowed domains** 再存檔。不加就抓不到台股資料。
+
+   看個股：
+
+   ```text
+   api.finmindtrade.com
+   www.twse.com.tw
+   www.tpex.org.tw
+   www.taifex.com.tw
+   ```
+
+   要看大盤匯報，再加新聞網站（AI 要打開新聞確認日期；有些網站本來就會擋 AI）：
+
+   ```text
+   *.udn.com
+   ctee.com.tw
+   *.ctee.com.tw
+   *.cnyes.com
+   *.reuters.com
+   *.bloomberg.com
+   *.cnbc.com
+   *.nasdaq.com
+   *.wsj.com
+   *.marketwatch.com
+   ```
+
+3. 想看美股：在[連接器頁面](https://claude.ai/customize/connectors)加入 Longbridge。它不用加進網址清單。
+4. 開對話，輸入 `分析 2330`。設定好以後，手機 app 的 Code 也能用。
+
+**每天自動跑**：
+
+1. 到 [claude.ai/code/routines](https://claude.ai/code/routines) 新增排程，選這個 repo 和上面的環境，指令照「每日排程」填。
+2. 用內建的每天時間，直接填當地時間。自己寫 cron 才要換成 UTC：台北 05:30 是**前一天** 21:30。
+3. 先按 **Run now** 試跑，點進 **History** 打開那一次看內容。**沒有標 Error，不代表報告成功。**
+
+要知道的事：
+
+- 每次新對話都是全新的資料夾，`out/` 裡的報告不會留到下一次。
+- 網頁報告：官方說排程可以發布，只有你看得到；一般雲端對話沒有寫清楚。大盤匯報本來就只有文字。
+- 正常不會推東西到 GitHub。萬一看到 `claude/` 開頭的分支，不要合併。
+
+### Codex 雲端
+
+只建議看台股個股。
+
+1. 建立環境並選這個 repo。關掉 **Enable all public internet access**，在 **Additional allowed domains** 加上面「看個股」的四個網址，再按 **Publish**。
+2. 開對話，在 **Work in** 選 **Cloud** 和這個環境，輸入 `分析 2330`。
+
+完整版的自訂角色官方只寫本機支援。美股和排程在 Codex 雲端能不能用，官方沒有說，請用電腦版。
 
 ## 已知限制
 
@@ -66,7 +131,7 @@ HTML 報告會存在 `out/reports/`。
 - 美股臨時宣布的提早收盤，工具不會知道，會說「還沒收盤」。
 - 報告出來前，AI 有時會先說一兩句進度，看最後一則就好。
 - Codex 版還沒有在真的 Codex 上測過。
-- Codex 沒有私人網頁發布功能時，報告只會存在電腦裡。
+- Codex 沒有私人網頁發布功能時，報告只會存成檔案。
 - 數字可能延遲或出錯，重要的數字請再看一次官方來源。
 
 ## 聲明

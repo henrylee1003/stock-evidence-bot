@@ -66,7 +66,7 @@ If an analyst did not answer, go on without that section.
 - No media news, no web search, no links, and nothing remembered from outside the inputs, in any section, the headline or the chat reply. Every number comes from the data file, or for a US stock from a Longbridge data tool.
 - Never say why a price moved, and do not say the cause is unknown or unconfirmed. Say only what the data shows.
 - Checkable events come from the data: the next monthly revenue number, the next earnings release. Give a date for an event only when a data tool gives that date; otherwise name the event without a date.
-- Moving-average and MACD values stay in the report's data table. In text say only where the close is: 「收盤低於四條均線」, 「MACD 在訊號線下面」. Do not turn the 52-week high and low into a position percentage.
+- Moving-average and MACD values stay in the report's data table. In text copy the words of `text.trend` in the data file (for example 「高於 MA5，低於 MA20、MA60、MA120」); never work out a side yourself. Do not turn the 52-week high and low into a position percentage.
 - Numbers of 1,000 or more take thousands separators (232,409 張). Quarters are written 「2026 Q3」 or 「Q3」, never 第三季.
 - 循環股 / 盪鞦韆 wording appears only in the `text.cyclical` lines of a Taiwan stock. For a US stock never mention cycles; the script decides by itself whether `text.value` carries 「本益比小，是因為公司這陣子賺得多。」. Never write that sentence yourself.
 

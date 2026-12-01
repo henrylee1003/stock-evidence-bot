@@ -19,7 +19,7 @@ The script adds the 資料時間 line, the 5-year position card, the key data ta
 Each section: 1-3 short sentences, at most 120 characters, and all cards together (without `marks`) at most 850 characters, so most cards are 2 short sentences. `marks`: at most 260. The reader is on a phone; the check rejects a longer report.
 - Start with what the role found. Do not open with what the role is or does: the card title already says it. Do not close with a recap of the section.
 - Say each fact once in the whole report. A number belongs to the first card that needs it; later cards refer to the fact in words (「每股獲利比上一季少」) instead of repeating the number. The check rejects a number that appears in more than 3 cards.
-- `market`: no MA or MACD values (they are in the data table). Say only where the close is: 「收盤低於四條均線」, 「MACD 在訊號線下面」.
+- `market`: no MA or MACD values (they are in the data table). Copy the words of `text.trend` in the data file (for example 「高於 MA5，低於 MA20、MA60、MA120」); never work out a side yourself, in any card.
 - There is no news section. Write nothing about media news, no links, and nothing about why the price moved; never say a cause is unknown. If a role's text has such a sentence, leave that sentence out.
 - `marks`: the lines of `6_final.md`, one per line, each starting with its label (大家已經知道什麼：, 市場情緒：, 永久虧損風險：). Keep the sentence copied from the data file (市場情緒) unchanged. Do not write a 價格 vs 價值 line: the script points to the 5-year block at the top.
 - If a role's file is missing or empty, leave that section out. Leave out any claim without evidence too, without saying so.

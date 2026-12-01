@@ -564,6 +564,21 @@ def pendulum_line(price, margin=None, inst=None):
     return "；".join(parts) + "。" if parts else None
 
 
+def side_line(price):
+    """Which side of its averages the close is on, and MACD of its signal line."""
+    parts = []
+    for words, test in (("高於", lambda a, b: a > b), ("低於", lambda a, b: a < b), ("等於", lambda a, b: a == b)):
+        spans = [f"MA{m}" for m in (5, 20, 60, 120)
+                 if price.get(f"ma{m}") is not None and test(price["close"], price[f"ma{m}"])]
+        if spans:
+            parts.append(words + " " + "、".join(spans))
+    lines = ["收盤" + "，".join(parts) + "。"] if parts else []
+    macd, signal = price.get("macd"), price.get("macd_signal")
+    if macd is not None and signal is not None and macd != signal:
+        lines.append(f"MACD 在訊號線{'上面' if macd > signal else '下面'}。")
+    return "".join(lines) or None
+
+
 def trend_lines(price, currency="元"):
     """Price and trend facts only (used for ETFs)."""
     lines = []
@@ -640,6 +655,7 @@ def build(info, raw, failed, now):
     text = {"data_time": "，".join(time_parts),
             "value": [] if fund else value_lines(out.get("valuation")),
             "cyclical": [] if fund else cyclical_lines(eps),
+            "trend": side_line(price),
             "pendulum": pendulum_line(price, out.get("margin"), out.get("institutional")),
             "missing": missing_line(out["failed"])}
     if fund:

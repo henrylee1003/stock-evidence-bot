@@ -26,7 +26,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tw_stock_data import (DISCLAIMER, ROOT, TPE, Failure, md, new_run_folder,
-                           pendulum_line, trend_lines, value_lines)
+                           pendulum_line, side_line, trend_lines, value_lines)
 from us_technicals import technicals
 from us_valuation import low_rank_with_higher_earnings, parse_number, valuation
 
@@ -185,6 +185,7 @@ def build(folder, now):
     text = {"data_time": "，".join(time_parts),
             "value": [] if fund else value_lines(out.get("valuation")),
             "cyclical": [],     # no cyclical block for US stocks
+            "trend": side_line(price),
             "pendulum": pendulum_line(price),
             "missing": f"這次少了：{'、'.join(labels)}（資料抓取失敗）" if labels else None}
     if fund:

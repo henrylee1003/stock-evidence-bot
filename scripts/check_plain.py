@@ -25,6 +25,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_sides import side_problems  # noqa: E402
+
 SECTION_IDS = ["market", "fundamentals", "sentiment", "bull", "bear",
                "research_manager", "trader", "risk_aggressive", "risk_conservative",
                "risk_neutral", "marks"]
@@ -423,6 +426,7 @@ def check(folder, simple=False):
         problems += wording_problems(label, text, simple)
         problems += context_problems(label, text, data)
         problems += number_problems(label, text, known, signed, data)
+        problems += side_problems(label, text, data)
         problems += streak_problems(label, text)
     if not simple:
         problems += density_problems(sections, section_ids)
@@ -499,6 +503,7 @@ def check_text(folder, path):
     first = next((line for line in text.splitlines() if line.strip()), "")
     if not first.startswith("【"):
         problems.append("reply: the first characters must be 【")
+    problems += side_problems("reply", text, data)
     if "鐘擺" in text:
         problems.append("reply: say 市場情緒 in chat, not 鐘擺")
     code = (data.get("stock") or {}).get("id", "")

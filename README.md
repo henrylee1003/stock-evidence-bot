@@ -86,7 +86,7 @@ HTML 報告會存在 `out/reports/`。
    www.taifex.com.tw
    ```
 
-   要看大盤匯報，再加新聞網站（AI 要打開新聞確認日期；有些網站本來就會擋 AI）：
+   要看大盤匯報，再加下面的網站。美股只用鉅亨網（`*.cnyes.com`）；其他是台股匯報找新聞用的，有些網站本來就會擋 AI：
 
    ```text
    *.udn.com
@@ -95,10 +95,6 @@ HTML 報告會存在 `out/reports/`。
    *.cnyes.com
    *.reuters.com
    *.bloomberg.com
-   *.cnbc.com
-   *.nasdaq.com
-   *.wsj.com
-   *.marketwatch.com
    ```
 
 3. 想看美股：在[連接器頁面](https://claude.ai/customize/connectors)加入 Longbridge。它不用加進網址清單。
@@ -128,6 +124,7 @@ HTML 報告會存在 `out/reports/`。
 ## 已知限制
 
 - 台股資料來自 FinMind、證交所和櫃買中心的免費公開介面，用太多次可能暫時被限制。
+- 美股匯報的費半、新聞和核對都來自鉅亨網，抓不到時數字照給，並註明「未核對」。VIX 沒有第二來源可核對。
 - 美股臨時宣布的提早收盤，工具不會知道，會說「還沒收盤」。
 - 報告出來前，AI 有時會先說一兩句進度，看最後一則就好。
 - Codex 版還沒有在真的 Codex 上測過。

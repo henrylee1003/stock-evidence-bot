@@ -135,7 +135,7 @@ HTML 報告會存在 `out/reports/`。
 
 這是整理公開資料的學習工具，不是投資建議。不保證正確、完整或即時，使用風險自負。作者不是持牌投資顧問，不提供個人化建議。
 
-資料的使用請遵守各資料商的條款。本專案與 Longbridge、FinMind、證交所、櫃買中心、期交所和鉅亨網都沒有關係。
+程式碼採 [MIT 授權](LICENSE)，不包含行情和新聞資料；資料的使用請遵守各資料商的條款。本專案與 Longbridge、FinMind、證交所、櫃買中心、期交所和鉅亨網都沒有關係。
 
 研究角色的架構參考 [TradingAgents](https://github.com/TauricResearch/TradingAgents)，Marks 檢查的想法來自 Howard Marks《投資最重要的事》。本專案與它們都沒有關係。
 

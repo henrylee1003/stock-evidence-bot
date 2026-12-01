@@ -4,7 +4,8 @@
 #                 (render_us.py itself checks the indices against us_web.json).
 #              2) The news block must be 3 lines: headline, reason, source line.
 #                 The date and link must be one item of the list that us_web.py
-#                 fetched, so an invented article cannot pass. The single line
+#                 fetched, so an invented article cannot pass. Headline and
+#                 reason must hold no link or domain name. The single line
 #                 NO_NEWS is accepted instead, so missing news never blocks the
 #                 numbers.
 # Input: Longbridge quote JSON, output of us_web.py (may be missing), report text (UTF-8).
@@ -15,11 +16,21 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from render_us import build, load_web  # noqa: E402
 
 NO_NEWS = "📰 查無當日新聞"
+# scheme://, www., a name ending in letters after a dot (evil.com), or an IP address
+LINK = re.compile(r"://|www\.|[^\W_]\.[^\W\d_]{2,}|\d\.\d+\.\d", re.IGNORECASE)
+
+
+def has_link(text):
+    """True for a link or domain name, also in full-width or with invisible characters."""
+    text = unicodedata.normalize("NFKC", text)
+    plain = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    return bool(LINK.search(plain))
 
 
 def check(quotes, web, report, scheduled):
@@ -44,6 +55,8 @@ def check(quotes, web, report, scheduled):
     if len(rest) != 3:
         return errors + [f"news block must be 3 lines, got {len(rest)}"]
     headline, reason, source = rest
+    if has_link(headline) or has_link(reason):
+        errors.append("headline and reason must not contain a link or a domain name")
     for m in re.finditer(r"VIX[^\d。，；]{0,8}(\d[\d,.]*\d|\d)", headline + "\n" + reason):
         if m.group(1) not in block:
             errors.append(f"VIX number {m.group(1)} in the news lines is not in the report")

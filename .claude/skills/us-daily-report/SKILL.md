@@ -48,6 +48,7 @@ Run from the repo root. Scratch files go in `out/` (git-ignored). Add `--schedul
    → <why it moved the market, one sentence, ≤ 40 chars, no numbers that are not in its title or summary>
    來源：鉅亨網 <M/D> <URL>
    ```
+   Headline and reason hold no link or domain name (write Booking, not Booking.com).
    If step 3 printed `NEWS none` or failed, or no listed story is about that session, append this one line instead (after one blank line): `📰 查無當日新聞`
 
 6. **Verify:**
